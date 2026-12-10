@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 7 · Варіант 1 · IFS-фрактал «Корал»</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №7 · Фрактали</b>
+    <span>Варіант 1 — IFS-фрактал «Корал» · Бейкал Михайло Олександрович</span>
+    <code id="eq">x′ = a·x + b·y + e, &nbsp;y′ = c·x + d·y + f, &nbsp;P(w<sub>i</sub>) = p<sub>i</sub></code>
+    <span id="hint">колесо — масштаб · тягнути — зсув · 2×клік — вписати</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox">
+        <canvas id="stage"></canvas>
+        <div id="insets">
+            <figure><canvas id="vCol" width="260" height="190"></canvas><figcaption>колаж: межі атрактора B та образи w<sub>i</sub>(B)</figcaption></figure>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <aside id="side">
+        <nav id="tabs">
+            <button data-tab="coef" class="on" type="button">Система</button>
+            <button data-tab="build" type="button">Побудова</button>
+            <button data-tab="anim" type="button">Анімація</button>
+            <button data-tab="view" type="button">Вигляд</button>
+        </nav>
+
+        <!-- 1. коефіцієнти IFS -->
+        <section class="pane" id="pane-coef">
+            <h3>Система ітерованих функцій</h3>
+            <p class="note">Кожен стовпець — афінне перетворення w<sub>i</sub>: x′ = a·x + b·y + e, y′ = c·x + d·y + f, яке вибирається з імовірністю p<sub>i</sub>. Значення можна редагувати — фрактал перебудовується одразу.</p>
+            <table class="ifs">
+                <thead><tr id="ifsHead"></tr></thead>
+                <tbody id="ifsBody"></tbody>
+            </table>
+            <div class="row presets">
+                <button id="btnAdd" type="button">+ w<sub>i</sub></button>
+                <button id="btnDel" type="button">− w<sub>n</sub></button>
+                <button id="btnDet" type="button">p ∝ |det A|</button>
+                <button id="btnNorm" type="button">Σp = 1</button>
+            </div>
+            <div class="row presets"><button id="btnVar" type="button">Коефіцієнти варіанта 1 («Корал»)</button></div>
+            <h3>Властивості перетворень</h3>
+            <pre id="mapInfo"></pre>
+        </section>
+
+        <!-- 2. побудова -->
+        <section class="pane" id="pane-build" hidden>
+            <h3>Алгоритм</h3>
+            <div class="row"><select id="method">
+                <option value="chaos">випадкові ітерації («гра в хаос»)</option>
+                <option value="det">детермінований (оператор Хатчінсона)</option></select></div>
+            <h3>Гра в хаос</h3>
+            <div class="row"><label>N</label><input id="bN" type="number" min="1000" max="5000000" step="1000"><input id="bNr" type="range" min="3" max="6.7" step="0.01"></div>
+            <div class="row"><label>пропуск</label><input id="bSkip" type="number" min="0" max="1000" step="1"><span class="note">перших точок (вихід на атрактор)</span></div>
+            <div class="row"><label>seed</label><input id="bSeed" type="number" min="1" max="99999" step="1"></div>
+            <div class="row"><label>колір</label><select id="bColor">
+                <option value="heat">щільність попадань (log)</option>
+                <option value="map">номер перетворення wᵢ</option>
+                <option value="prev">попереднє перетворення</option>
+                <option value="mono">однотонний</option></select></div>
+            <div class="pal" id="pal"></div>
+            <div class="row"><label>точка</label><select id="bDot"><option value="1">1 піксель</option><option value="2">2 × 2 пікселі</option></select></div>
+            <h3>Детермінований алгоритм</h3>
+            <div class="row"><label>етап n</label><input id="dN" type="number" min="0" max="10" step="1"><input id="dNr" type="range" min="0" max="10" step="1"></div>
+            <div class="row"><label>фігура</label><select id="dShape">
+                <option value="box">габарит атрактора</option><option value="square">квадрат [0;10]²</option><option value="tri">трикутник</option></select></div>
+            <label class="chk"><input type="checkbox" id="dFill" checked> заливати за гілкою першого перетворення</label>
+            <pre id="bInfo"></pre>
+        </section>
+
+        <!-- 3. анімація -->
+        <section class="pane" id="pane-anim" hidden>
+            <h3>Режим</h3>
+            <div class="row"><select id="aMode">
+                <option value="grow">нарощування точок гри в хаос</option>
+                <option value="stages">етапи детермінованого алгоритму 0…n</option>
+                <option value="morph">«ріст» коралу: e, f від 0 до заданих</option></select></div>
+            <div class="row"><label>швидкість</label><input id="aSpeed" type="range" min="1" max="10" value="4"></div>
+            <div class="row"><label>n макс.</label><input id="aMax" type="number" min="1" max="10" value="8"></div>
+            <label class="chk"><input type="checkbox" id="aLoop" checked> повторювати по колу</label>
+            <button id="btnAnim" type="button" class="accent">▶ Запустити анімацію <kbd>Space</kbd></button>
+            <pre id="aInfo"></pre>
+        </section>
+
+        <!-- 4. вигляд -->
+        <section class="pane" id="pane-view" hidden>
+            <h3>Вікно</h3>
+            <div class="row"><label>масштаб</label><input id="vSc" type="number" min="1" max="100000" step="1"><span class="note">пікселів на одиницю</span></div>
+            <div class="row"><label>x<sub>c</sub></label><input id="vX" type="number" step="0.1"><label>y<sub>c</sub></label><input id="vY" type="number" step="0.1"></div>
+            <div class="row presets"><button id="btnFit" type="button">Вписати атрактор</button><button id="btnZoom" type="button">Наблизити гілку w<sub>1</sub></button></div>
+            <h3>Відображення</h3>
+            <label class="chk"><input type="checkbox" id="vGrid" checked> координатна сітка та осі</label>
+            <label class="chk"><input type="checkbox" id="vFix" checked> нерухомі точки перетворень</label>
+            <label class="chk"><input type="checkbox" id="vColShow" checked> мініатюра-колаж</label>
+            <pre id="vInfo"></pre>
+        </section>
+    </aside>
+</main>
+<script src="coral.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

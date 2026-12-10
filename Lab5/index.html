@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 5 · Варіант 1 · Блискавка — диметрія на площину y = 0</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №5 · Проекціювання</b>
+    <span>Варіант 1 — метод №5: диметрія на площину y = 0 · Бейкал Михайло Олександрович</span>
+    <code id="eq">P′ = P · T<sub>мод</sub> · R<sub>z</sub>(β) · R<sub>x</sub>(α) · M<sub>орт</sub>(y = 0), &nbsp; sin β = tg α</code>
+    <span id="hint">колесо — масштаб · права кнопка / Shift — панорама · перетягування — кут α</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox">
+        <canvas id="stage"></canvas>
+        <div id="insets">
+            <figure><canvas id="vFront" width="190" height="150"></canvas><figcaption>вид спереду (y = 0, α = β = 0)</figcaption></figure>
+            <figure><canvas id="vTop" width="190" height="150"></canvas><figcaption>вид зверху (z = 0)</figcaption></figure>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <aside id="side">
+        <nav id="tabs">
+            <button data-tab="body" class="on" type="button">Тіло</button>
+            <button data-tab="move" type="button">Рух</button>
+            <button data-tab="anim" type="button">Анімація</button>
+            <button data-tab="proj" type="button">Проекція</button>
+        </nav>
+
+        <!-- 1. параметри гранованого тіла -->
+        <section class="pane" id="pane-body">
+            <h3>Гранована «блискавка»</h3>
+            <p class="note">Переріз — семикутник-блискавка у площині XOZ; передня грань (y = −D/2) витягується вздовж Oy у задню (y = +D/2), зменшену з коефіцієнтом k — тіло є зрізаною призмою зі звуженням.</p>
+            <div class="row"><label>H</label><input id="pH" type="number" min="2" max="16" step="0.1"><input id="pHr" type="range" min="2" max="16" step="0.1"></div>
+            <div class="row"><label>W</label><input id="pW" type="number" min="1" max="12" step="0.1"><input id="pWr" type="range" min="1" max="12" step="0.1"></div>
+            <div class="row"><label>D</label><input id="pD" type="number" min="0.2" max="8" step="0.1"><input id="pDr" type="range" min="0.2" max="8" step="0.1"></div>
+            <div class="row"><label>k</label><input id="pK" type="number" min="0.2" max="1.5" step="0.01"><input id="pKr" type="range" min="0.2" max="1.5" step="0.01"></div>
+            <div class="row"><label>s</label><input id="pS" type="number" min="0.2" max="3" step="0.05"><input id="pSr" type="range" min="0.2" max="3" step="0.05"></div>
+            <p class="note">H — висота (вздовж Oz), W — ширина (Ox), D — глибина (Oy), k — звуження задньої грані, s — масштаб.</p>
+
+            <h3>Відображення</h3>
+            <label class="chk"><input type="checkbox" id="vFill" checked> грані з освітленням (алгоритм художника)</label>
+            <label class="chk"><input type="checkbox" id="vEdges" checked> ребра каркаса</label>
+            <label class="chk"><input type="checkbox" id="vAxes" checked> осі координат X, Y, Z</label>
+            <label class="chk"><input type="checkbox" id="vPivot" checked> внутрішня точка обертання та власні осі</label>
+            <label class="chk"><input type="checkbox" id="vLbl"> номери вершин</label>
+            <label class="chk"><input type="checkbox" id="vInsets" checked> мініатюри «спереду» та «зверху»</label>
+            <pre id="stats"></pre>
+        </section>
+
+        <!-- 2. евклідові перетворення -->
+        <section class="pane" id="pane-move" hidden>
+            <h3>Зсув (translation offset)</h3>
+            <div class="row trio"><label>Ox</label><input id="tX" type="number" value="0" step="0.5"><label>Oy</label><input id="tY" type="number" value="0" step="0.5"><label>Oz</label><input id="tZ" type="number" value="0" step="0.5"></div>
+            <h3>Обертання навколо власних осей (rotation offset), °</h3>
+            <div class="row trio"><label>Ox</label><input id="rX" type="number" value="0" step="5"><label>Oy</label><input id="rY" type="number" value="0" step="5"><label>Oz</label><input id="rZ" type="number" value="0" step="5"></div>
+            <p class="note">Обертання виконується навколо осей, паралельних X, Y, Z, що проходять через внутрішню точку C — центр мас вершин тіла (жовтий маркер). Кожне натискання «Застосувати» домножує поточну матрицю моделі.</p>
+            <button id="btnApply" type="button" class="accent">Застосувати <kbd>Enter</kbd></button>
+            <div class="row presets">
+                <button id="btnDefault" type="button">Початкове положення</button>
+                <button id="btnDemo" type="button">Приклад: зсув 3/3, обертання Oz 90°</button>
+            </div>
+            <h3>Матриця моделі T<sub>мод</sub></h3>
+            <pre id="mInfo"></pre>
+        </section>
+
+        <!-- 3. анімація -->
+        <section class="pane" id="pane-anim" hidden>
+            <h3>Параметр, що змінюється</h3>
+            <div class="row"><select id="aPar">
+                <option value="H">H — висота</option><option value="W">W — ширина</option><option value="D">D — глибина</option>
+                <option value="k">k — звуження</option><option value="s">s — масштаб</option></select></div>
+            <div class="row"><label>min</label><input id="aMin" type="number" step="0.1" value="5"><label>max</label><input id="aMax" type="number" step="0.1" value="11"></div>
+            <h3>Оффсет за кадр</h3>
+            <div class="row trio"><label>Δx</label><input id="aTX" type="number" value="0" step="0.01"><label>Δy</label><input id="aTY" type="number" value="0" step="0.01"><label>Δz</label><input id="aTZ" type="number" value="0.03" step="0.01"></div>
+            <div class="row trio"><label>φx</label><input id="aRX" type="number" value="0" step="0.1"><label>φy</label><input id="aRY" type="number" value="0" step="0.1"><label>φz</label><input id="aRZ" type="number" value="1.2" step="0.1"></div>
+            <p class="note">Параметр коливається між min і max (крок фази задає швидкість). Зсув за кадр змінює знак разом із напрямом зміни параметра — тіло ходить «туди-назад»; обертання навколо власної точки C накопичується.</p>
+            <div class="row"><label>швидкість</label><input id="aSpeed" type="range" min="1" max="10" value="4"></div>
+            <button id="btnAnim" type="button" class="accent">▶ Запустити анімацію <kbd>Space</kbd></button>
+            <pre id="aInfo"></pre>
+        </section>
+
+        <!-- 4. проекціювання -->
+        <section class="pane" id="pane-proj" hidden>
+            <h3>Диметрія на площину y = 0</h3>
+            <p class="note">Спочатку поворот навколо Oz на кут β, потім навколо Ox на кут α, далі ортогональне проекціювання на y = 0. Умова диметрії — рівність двох коефіцієнтів спотворення, тому вільним лишається тільки кут α, а β обчислюється.</p>
+            <div class="row"><label>рівні</label><select id="pair">
+                <option value="xz">kx = kz (sin β = tg α)</option>
+                <option value="yz">ky = kz (sin²β = cos 2α / cos²α)</option>
+                <option value="xy">kx = ky (β = 45°)</option></select></div>
+            <div class="row"><label>α, °</label><input id="al" type="number" min="-45" max="45" step="0.01"><input id="alR" type="range" min="-45" max="45" step="0.01"></div>
+            <div class="row"><label>квадрант β</label><select id="quad">
+                <option value="0">β₀</option><option value="1">−β₀</option><option value="2">180° − β₀</option><option value="3">β₀ − 180°</option></select></div>
+            <div class="row presets">
+                <button id="btnGost" type="button">Стандартна (0,94 : 0,47 : 0,94)</button>
+                <button id="btnFront" type="button">α = 0 (вид спереду)</button>
+            </div>
+            <h3>Матриця проекціювання M</h3>
+            <pre id="pInfo"></pre>
+        </section>
+    </aside>
+</main>
+<script src="bolt.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

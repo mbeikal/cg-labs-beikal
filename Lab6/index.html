@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 6 · Варіант 1 · Часник — поверхня з нанесеним контуром «Гроза»</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №6 · Поверхні у векторно-параметричній формі</b>
+    <span>Варіант 1 — поверхня «Часник», контур №30 «Гроза», диметрія на y = 0 · Бейкал Михайло Олександрович</span>
+    <code id="eq">x = x<sub>ш</sub>(1 + a|sin mu|), &nbsp;y = y<sub>ш</sub>(1 + a|sin mu|), &nbsp;z = z<sub>ш</sub> + hR(v/90°)<sup>p</sup> [v &gt; 0]</code>
+    <span id="hint">колесо — масштаб · Shift / права кнопка — панорама · перетягування — α та обертання</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox">
+        <canvas id="stage"></canvas>
+        <div id="insets">
+            <figure><canvas id="vUV" width="260" height="150"></canvas><figcaption>контур у площині параметрів (u, v)</figcaption></figure>
+        </div>
+        <div id="status"></div>
+    </div>
+
+    <aside id="side">
+        <nav id="tabs">
+            <button data-tab="surf" class="on" type="button">Поверхня</button>
+            <button data-tab="tex" type="button">Контур</button>
+            <button data-tab="move" type="button">Рух</button>
+            <button data-tab="anim" type="button">Анімація</button>
+            <button data-tab="proj" type="button">Проекція</button>
+        </nav>
+
+        <!-- 1. поверхня -->
+        <section class="pane" id="pane-surf">
+            <h3>Базова поверхня — сфера</h3>
+            <p class="note">x<sub>ш</sub> = R·cos v·cos u, &nbsp;y<sub>ш</sub> = R·cos v·sin u, &nbsp;z<sub>ш</sub> = R·sin v, &nbsp;u ∈ [0°; 360°], v ∈ [−90°; 90°]. Множник 1 + a|sin mu| дає «зубчики» часнику, доданок hR(v/90°)<sup>p</sup> — витягнутий «хвостик» угорі.</p>
+            <div class="row"><label>R</label><input id="sR" type="number" min="0.5" max="8" step="0.1"><input id="sRr" type="range" min="0.5" max="8" step="0.1"></div>
+            <div class="row"><label>a</label><input id="sA" type="number" min="0" max="1.5" step="0.01"><input id="sAr" type="range" min="0" max="1.5" step="0.01"></div>
+            <div class="row"><label>m</label><input id="sM" type="number" min="0" max="8" step="0.5"><input id="sMr" type="range" min="0" max="8" step="0.5"></div>
+            <div class="row"><label>p</label><input id="sP" type="number" min="1" max="15" step="0.5"><input id="sPr" type="range" min="1" max="15" step="0.5"></div>
+            <div class="row"><label>h</label><input id="sH" type="number" min="0" max="3" step="0.05"><input id="sHr" type="range" min="0" max="3" step="0.05"></div>
+            <p class="note">За завданням: a = 0,5, m = 2, p = 5, h = 1. Кількість «зубчиків» дорівнює 2m.</p>
+            <h3>UV-сітка</h3>
+            <div class="row"><label>N<sub>u</sub></label><input id="sNu" type="number" min="8" max="144" step="4"><input id="sNur" type="range" min="8" max="144" step="4"></div>
+            <div class="row"><label>N<sub>v</sub></label><input id="sNv" type="number" min="4" max="96" step="2"><input id="sNvr" type="range" min="4" max="96" step="2"></div>
+            <h3>Відображення</h3>
+            <label class="chk"><input type="checkbox" id="vFill"> заливка комірок (алгоритм художника)</label>
+            <label class="chk"><input type="checkbox" id="vGrid" checked> лінії UV-сітки</label>
+            <label class="chk"><input type="checkbox" id="vHide" checked> невидиму частину контуру — пунктиром</label>
+            <label class="chk"><input type="checkbox" id="vAxes" checked> осі координат</label>
+            <label class="chk"><input type="checkbox" id="vPivot" checked> власна точка поверхні та pivot контуру</label>
+            <label class="chk"><input type="checkbox" id="vUVi" checked> мініатюра площини параметрів</label>
+            <pre id="stats"></pre>
+        </section>
+
+        <!-- 2. контур на поверхні -->
+        <section class="pane" id="pane-tex" hidden>
+            <h3>Нанесення контуру «Гроза»</h3>
+            <p class="note">Точка контуру (x, y) спершу повертається на кут θ і масштабується навколо pivot-точки контуру (центру габаритного прямокутника), далі переводиться в параметри поверхні: u = u₀ + Δu + λ(x − x<sub>c</sub>), v = v₀ + Δv + λ(y − y<sub>c</sub>), і точка поверхні r(u, v) обчислюється за тим самим рівнянням, що й сітка.</p>
+            <div class="row"><label>Δu, °</label><input id="cU" type="number" min="-180" max="180" step="1"><input id="cUr" type="range" min="-180" max="180" step="1"></div>
+            <div class="row"><label>Δv, °</label><input id="cV" type="number" min="-80" max="80" step="1"><input id="cVr" type="range" min="-80" max="80" step="1"></div>
+            <div class="row"><label>θ, °</label><input id="cT" type="number" min="-180" max="180" step="1"><input id="cTr" type="range" min="-180" max="180" step="1"></div>
+            <div class="row"><label>σ</label><input id="cS" type="number" min="0.1" max="2.5" step="0.01"><input id="cSr" type="range" min="0.1" max="2.5" step="0.01"></div>
+            <div class="row"><label>λ, °/см</label><input id="cL" type="number" min="1" max="15" step="0.1"><input id="cLr" type="range" min="1" max="15" step="0.1"></div>
+            <div class="row presets"><button id="btnTexReset" type="button">Початкове розміщення</button></div>
+            <pre id="tInfo"></pre>
+        </section>
+
+        <!-- 3. евклідові перетворення поверхні -->
+        <section class="pane" id="pane-move" hidden>
+            <h3>Зсув поверхні</h3>
+            <div class="row trio"><label>Ox</label><input id="tX" type="number" value="0" step="0.5"><label>Oy</label><input id="tY" type="number" value="0" step="0.5"><label>Oz</label><input id="tZ" type="number" value="0" step="0.5"></div>
+            <h3>Обертання навколо власних осей, °</h3>
+            <div class="row trio"><label>Ox</label><input id="rX" type="number" value="0" step="5"><label>Oy</label><input id="rY" type="number" value="0" step="5"><label>Oz</label><input id="rZ" type="number" value="0" step="5"></div>
+            <p class="note">Обертання — навколо осей, паралельних X, Y, Z, через центр базової сфери O′ (власна точка поверхні). Контур обчислюється на тій самій поверхні й перетворюється тією самою матрицею, тому лишається на ній.</p>
+            <button id="btnApply" type="button" class="accent">Застосувати <kbd>Enter</kbd></button>
+            <div class="row presets"><button id="btnDefault" type="button">Початкове положення</button></div>
+            <pre id="mInfo"></pre>
+        </section>
+
+        <!-- 4. анімація -->
+        <section class="pane" id="pane-anim" hidden>
+            <h3>Параметри рівняння, що змінюються</h3>
+            <div class="row"><select id="aPar">
+                <option value="a">a — глибина «зубчиків»</option><option value="h">h — висота хвостика</option><option value="p">p — показник хвостика</option>
+                <option value="m">m — частота зубчиків</option><option value="R">R — радіус</option></select></div>
+            <div class="row"><label>min</label><input id="aMin" type="number" step="0.05" value="0.1"><label>max</label><input id="aMax" type="number" step="0.05" value="0.9"></div>
+            <label class="chk"><input type="checkbox" id="aBoth" checked> одночасно змінювати h ∈ [0,4; 1,6] у протифазі</label>
+            <div class="row"><label>швидкість</label><input id="aSpeed" type="range" min="1" max="10" value="4"></div>
+            <div class="row"><label>φz за кадр</label><input id="aSpin" type="number" value="0.6" step="0.1"></div>
+            <button id="btnAnim" type="button" class="accent">▶ Запустити анімацію <kbd>Space</kbd></button>
+            <pre id="aInfo"></pre>
+        </section>
+
+        <!-- 5. проекціювання -->
+        <section class="pane" id="pane-proj" hidden>
+            <h3>Диметрія на площину y = 0 (з лаб. №5)</h3>
+            <div class="row"><label>рівні</label><select id="pair">
+                <option value="xz">kx = kz (sin β = tg α)</option><option value="yz">ky = kz</option><option value="xy">kx = ky (β = 45°)</option></select></div>
+            <div class="row"><label>α, °</label><input id="al" type="number" min="-45" max="45" step="0.01"><input id="alR" type="range" min="-45" max="45" step="0.01"></div>
+            <div class="row"><label>квадрант β</label><select id="quad">
+                <option value="0">β₀</option><option value="1">−β₀</option><option value="2">180° − β₀</option><option value="3">β₀ − 180°</option></select></div>
+            <div class="row presets"><button id="btnGost" type="button">Стандартна (0,94 : 0,47 : 0,94)</button></div>
+            <pre id="pInfo"></pre>
+        </section>
+    </aside>
+</main>
+<script src="storm.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

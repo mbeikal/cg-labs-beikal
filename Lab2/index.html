@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 2 · Варіант 1 · Листок Декарта</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №2 · Чудові криві</b>
+    <span>Варіант 1 — Листок Декарта · Бейкал Михайло Олександрович</span>
+    <code id="eq">x³ + y³ = 3axy</code>
+    <span id="hint">клік по кривій — вибір точки M</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox"><canvas id="stage"></canvas></div>
+
+    <aside id="side">
+        <nav id="tabs">
+            <button data-tab="curve" class="on" type="button">Крива</button>
+            <button data-tab="point" type="button">Точка M</button>
+            <button data-tab="calc" type="button">Розрахунки</button>
+            <button data-tab="move" type="button">Рух</button>
+        </nav>
+
+        <!-- 1. параметри та анімація -->
+        <section class="pane" id="pane-curve">
+            <h3>Параметр кривої</h3>
+            <div class="row"><label>a, см</label><input id="a" type="number" min="0.5" max="6" step="0.05" value="2">
+                <input id="aRange" type="range" min="0.5" max="6" step="0.05" value="2"></div>
+            <div class="row"><label>Масштаб, px/см</label><input id="scale" type="number" min="10" max="90" value="38"></div>
+            <button id="btnDefault" type="button">Параметри за замовчуванням</button>
+
+            <h3>Анімація параметра a</h3>
+            <p class="note">Параметр рухається між межами проміжку «туди-назад» з малим кроком.</p>
+            <div class="row"><label>від</label><input id="aMin" type="number" value="1" step="0.5">
+                <label>до</label><input id="aMax" type="number" value="6" step="0.5"></div>
+            <div class="row"><label>швидкість</label><input id="aSpeed" type="range" min="1" max="12" value="4"></div>
+            <button id="btnAnim" type="button" class="accent">▶ Запустити анімацію</button>
+
+            <h3>Відображення</h3>
+            <label class="chk"><input type="checkbox" id="showTan" checked> дотична</label>
+            <label class="chk"><input type="checkbox" id="showNor" checked> нормаль</label>
+            <label class="chk"><input type="checkbox" id="showAsy" checked> асимптота</label>
+            <label class="chk"><input type="checkbox" id="showCirc"> коло кривини</label>
+            <label class="chk"><input type="checkbox" id="showLoop" checked> заливка петлі</label>
+        </section>
+
+        <!-- 2. вибір точки -->
+        <section class="pane" id="pane-point" hidden>
+            <h3>Точка на кривій</h3>
+            <div class="row stepper">
+                <button id="pPrev" type="button">«</button>
+                <input id="pSlider" type="range" min="0" max="100" value="0">
+                <button id="pNext" type="button">»</button>
+            </div>
+            <p class="note">Точки зберігаються у контейнері ⟨φ, точка⟩ — кожна 8-ма точка циклу побудови.</p>
+            <pre id="pInfo"></pre>
+        </section>
+
+        <!-- 3. обчислення -->
+        <section class="pane" id="pane-calc" hidden>
+            <h3>Довжина дуги</h3>
+            <div class="row"><label>t₁</label><input id="t1" type="number" value="0" step="0.5">
+                <label>t₂</label><input id="t2" type="number" value="3" step="0.5"></div>
+            <div class="row presets">
+                <button id="presetLoop" type="button">Вся петля</button>
+                <button id="presetBr" type="button">Півпетля t∈[0; 1]</button>
+            </div>
+            <pre id="calc"></pre>
+        </section>
+
+        <!-- 4. евклідові перетворення -->
+        <section class="pane" id="pane-move" hidden>
+            <h3>Зсув кривої</h3>
+            <div class="row"><label>X</label><input id="shx" type="number" value="0" step="0.5">
+                <label>Y</label><input id="shy" type="number" value="0" step="0.5"></div>
+            <h3>Обертання навколо точки</h3>
+            <div class="row"><label>x</label><input id="rx" type="number" value="0" step="0.5">
+                <label>y</label><input id="ry" type="number" value="0" step="0.5"></div>
+            <div class="row"><label>кут, °</label><input id="ra" type="number" value="0" step="5">
+                <input id="raRange" type="range" min="-180" max="180" value="0"></div>
+            <button id="btnMoveReset" type="button">Скинути перетворення</button>
+            <pre id="mInfo"></pre>
+        </section>
+    </aside>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

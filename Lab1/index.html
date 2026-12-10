@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 1 · Варіант 1 · Бейкал М. О.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №1 · Лінійні перетворення</b>
+    <span>Варіант 1 — Бейкал Михайло Олександрович</span>
+    <label class="chk"><input type="checkbox" id="showNames" checked> назви вершин</label>
+    <label class="chk"><input type="checkbox" id="showAxial" checked> осьові лінії</label>
+    <span id="coords">x: –  y: –</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox"><canvas id="stage"></canvas></div>
+
+    <aside id="side">
+        <section>
+            <h3>Масштаб сцени</h3>
+            <div class="row"><label>px/cm</label><input id="ppc" type="number" value="35" min="10" max="80" step="1">
+                <button id="btnDefault" type="button">Фігура за замовчуванням</button></div>
+            <p class="hint">Колесо миші над сценою теж змінює щільність пікселів.</p>
+        </section>
+
+        <section>
+            <h3>Довжини відрізків</h3>
+            <div class="grid2" id="lenBox"></div>
+        </section>
+
+        <section>
+            <h3>Діаметри кіл</h3>
+            <div class="grid2" id="diaBox"></div>
+        </section>
+
+        <section>
+            <h3>Опорна точка</h3>
+            <div class="row"><label>x</label><input id="pvx" type="number" value="70">
+                <label>y</label><input id="pvy" type="number" value="70"></div>
+            <p class="hint">Клік по сцені переносить опорну точку в це місце.</p>
+        </section>
+
+        <section>
+            <h3>Евклідові та афінні операції</h3>
+            <p class="hint">Кожне застосування додається у стек, дії виконуються по черзі.</p>
+            <div class="op"><span>Зсув</span>
+                <input id="shx" type="number" value="20"><input id="shy" type="number" value="10">
+                <button data-op="shift" type="button">+</button></div>
+            <div class="op"><span>Обертання, °</span>
+                <input id="rotA" type="number" value="45">
+                <button data-op="rotate" type="button">+</button></div>
+            <div class="op"><span>Симетрія</span>
+                <em>відносно опорної точки</em>
+                <button data-op="mirror" type="button">+</button></div>
+            <div class="op"><span>Масштаб Sx, Sy</span>
+                <input id="scx" type="number" value="1.5" step="0.1"><input id="scy" type="number" value="1.5" step="0.1">
+                <button data-op="scale" type="button">+</button></div>
+            <ol id="stack"></ol>
+            <div class="row"><button id="btnUndo" type="button">Скасувати останню</button>
+                <button id="btnClear" type="button">Очистити стек</button></div>
+        </section>
+
+        <section>
+            <h3>Система координат</h3>
+            <div class="tabs" id="csTabs">
+                <button data-cs="std" class="on" type="button">Звичайна</button>
+                <button data-cs="aff" type="button">Афінна</button>
+                <button data-cs="prj" type="button">Проективна</button>
+            </div>
+            <div id="csAff" class="csPane" hidden>
+                <div class="grid3">
+                    <label>Xx<input id="aXx" type="number" value="20"></label>
+                    <label>Xy<input id="aXy" type="number" value="10"></label><i></i>
+                    <label>Yx<input id="aYx" type="number" value="0"></label>
+                    <label>Yy<input id="aYy" type="number" value="10"></label><i></i>
+                    <label>0x<input id="aOx" type="number" value="0"></label>
+                    <label>0y<input id="aOy" type="number" value="0"></label><i></i>
+                </div>
+                <button id="btnAff" type="button" class="wide">Застосувати афінну</button>
+            </div>
+            <div id="csPrj" class="csPane" hidden>
+                <div class="grid3">
+                    <label>Xx<input id="pXx" type="number" value="700"></label>
+                    <label>Xy<input id="pXy" type="number" value="50"></label>
+                    <label>wX<input id="pwX" type="number" value="3"></label>
+                    <label>Yx<input id="pYx" type="number" value="50"></label>
+                    <label>Yy<input id="pYy" type="number" value="600"></label>
+                    <label>wY<input id="pwY" type="number" value="3.6"></label>
+                    <label>0x<input id="pOx" type="number" value="0"></label>
+                    <label>0y<input id="pOy" type="number" value="0"></label>
+                    <label>w0<input id="pw0" type="number" value="500"></label>
+                </div>
+                <button id="btnPrj" type="button" class="wide">Застосувати проективну</button>
+            </div>
+        </section>
+
+        <section>
+            <h3>Матриці</h3>
+            <pre id="mx"></pre>
+        </section>
+    </aside>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

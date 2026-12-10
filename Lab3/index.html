@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лаб. 3 · Варіант 1 · Гроза — дуги кубічних парабол</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+    <b>Лабораторна робота №3 · Криволінійні контури</b>
+    <span>Варіант 1 — контур №30 «Гроза», метод №10 · Бейкал Михайло Олександрович</span>
+    <code id="eq">v(u) = a₃u³ + a₂u² + a₁u</code>
+    <span id="hint">тягніть вузли (білі) та реперні точки (зелені) · колесо — масштаб</span>
+</header>
+
+<main id="layout">
+    <div id="stageBox">
+        <canvas id="stage"></canvas>
+        <div id="status"></div>
+    </div>
+
+    <aside id="side">
+        <nav id="tabs">
+            <button data-tab="contour" class="on" type="button">Контур</button>
+            <button data-tab="arc" type="button">Дуга</button>
+            <button data-tab="morph" type="button">Морфінг</button>
+            <button data-tab="move" type="button">Рух</button>
+        </nav>
+
+        <!-- 1. контур та характеристичні багатокутники -->
+        <section class="pane" id="pane-contour">
+            <h3>Відображення</h3>
+            <label class="chk"><input type="checkbox" id="showPoly" checked> характеристичні багатокутники <kbd>H</kbd></label>
+            <label class="chk"><input type="checkbox" id="showNodes" checked> вузли та реперні точки</label>
+            <label class="chk"><input type="checkbox" id="showFrames"> локальні осі u дуг (хорди)</label>
+            <label class="chk"><input type="checkbox" id="showInfl"> точки перегину дуг</label>
+            <label class="chk"><input type="checkbox" id="showFill"> заливка замкнених ділянок</label>
+            <label class="chk"><input type="checkbox" id="showGrid" checked> сітка та осі</label>
+
+            <h3>Нахил дотичних (параметр методу)</h3>
+            <p class="note">Усі кутові коефіцієнти k = tg α множаться на λ. При λ = 0 кожна дуга вироджується в хорду, при λ &gt; 1 дуги «надуваються».</p>
+            <div class="row"><label>λ</label><input id="lam" type="number" min="0" max="1.6" step="0.01" value="1">
+                <input id="lamRange" type="range" min="0" max="1.6" step="0.01" value="1"></div>
+
+            <h3>Контур</h3>
+            <div class="row presets">
+                <button id="btnDefault" type="button">Контур за замовчуванням</button>
+                <button id="btnFit" type="button">Вписати у вікно</button>
+            </div>
+            <div class="row presets">
+                <button id="btnExport" type="button">Зберегти JSON</button>
+                <label class="file">Відкрити JSON<input id="fileIn" type="file" accept=".json,application/json"></label>
+            </div>
+            <pre id="stats"></pre>
+        </section>
+
+        <!-- 2. вибрана дуга -->
+        <section class="pane" id="pane-arc" hidden>
+            <h3>Вибрана дуга</h3>
+            <div class="row stepper">
+                <button id="arcPrev" type="button">«</button>
+                <select id="arcSel"></select>
+                <button id="arcNext" type="button">»</button>
+            </div>
+            <p class="note">Клік по кривій на полотні також вибирає дугу.</p>
+            <div class="row"><label>α, °</label><input id="al" type="number" min="-75" max="75" step="0.5">
+                <input id="alRange" type="range" min="-75" max="75" step="0.5"></div>
+            <div class="row"><label>β, °</label><input id="be" type="number" min="-75" max="75" step="0.5">
+                <input id="beRange" type="range" min="-75" max="75" step="0.5"></div>
+            <div class="row presets">
+                <button id="btnFlat" type="button">Випрямити</button>
+                <button id="btnSym" type="button">Симетрична (β = −α)</button>
+                <button id="btnFlip" type="button">Дзеркально</button>
+            </div>
+            <pre id="arcInfo"></pre>
+        </section>
+
+        <!-- 3. анімація-перехід -->
+        <section class="pane" id="pane-morph" hidden>
+            <h3>Перехід «Гроза → Сонце»</h3>
+            <p class="note">Кожен вузол і кожна пара кутів (α, β) лінійно інтерполюються між вихідним контуром і цільовою фігурою: хмара стає диском і ореолами сонця, блискавка та краплі — променями.</p>
+            <div class="row"><label>s</label><input id="mixRange" type="range" min="0" max="1" step="0.001" value="0"><output id="mixOut">0.000</output></div>
+            <div class="row"><label>швидкість</label><input id="mSpeed" type="range" min="1" max="10" value="4"></div>
+            <label class="chk"><input type="checkbox" id="mEase" checked> плавний хід (smoothstep)</label>
+            <label class="chk"><input type="checkbox" id="mGhost"> показати цільову фігуру</label>
+            <button id="btnMorph" type="button" class="accent">▶ Запустити анімацію <kbd>Space</kbd></button>
+            <p class="note" id="morphNote">Під час переходу редагування точок вимкнено — поверніть s = 0.</p>
+        </section>
+
+        <!-- 4. евклідові перетворення -->
+        <section class="pane" id="pane-move" hidden>
+            <h3>Зсув контуру</h3>
+            <div class="row"><label>X</label><input id="shx" type="number" value="0" step="0.5">
+                <label>Y</label><input id="shy" type="number" value="0" step="0.5"></div>
+            <h3>Обертання навколо точки</h3>
+            <div class="row"><label>x</label><input id="rx" type="number" value="0" step="0.5">
+                <label>y</label><input id="ry" type="number" value="0" step="0.5"></div>
+            <div class="row"><label>кут, °</label><input id="ra" type="number" value="0" step="5">
+                <input id="raRange" type="range" min="-180" max="180" value="0"></div>
+            <p class="note">Shift + клік на полотні — поставити центр обертання.</p>
+            <h3>Симетрія</h3>
+            <label class="chk"><input type="checkbox" id="mirror"> відображення відносно осі Oy (x → −x)</label>
+            <button id="btnMoveReset" type="button">Скинути перетворення</button>
+            <pre id="mInfo"></pre>
+        </section>
+    </aside>
+</main>
+<script src="storm.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
